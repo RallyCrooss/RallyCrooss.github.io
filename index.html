@@ -65,12 +65,10 @@ button.on{background:var(--ambar);color:#201812}
 .zu>#R{left:auto}.zu>#L{left:auto;right:calc(14px + min(104px,24vw))}
 @media (orientation:portrait){#G,#B{bottom:calc(152px + env(safe-area-inset-bottom,0px))}#H{bottom:calc(254px + env(safe-area-inset-bottom,0px))}}
 #rev{position:fixed;left:0;right:0;top:30%;text-align:center;font:italic 900 clamp(26px,8vw,44px)/1.2 system-ui,sans-serif;color:#ff3b2f;text-shadow:2px 2px 0 #fff,0 0 12px #000;pointer-events:none;display:none;z-index:2}
-#fs{position:fixed;right:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));width:44px;height:42px;border-radius:10px;border:2px solid #fff8;background:#000a;color:#fff;font-size:22px;z-index:3;touch-action:manipulation}
-.zu>#fs{right:auto;left:10px}.menu #fs{display:none}
-#G,#B{bottom:calc(56px + env(safe-area-inset-bottom,0px))}#H{bottom:calc(158px + env(safe-area-inset-bottom,0px))}
-@media (orientation:portrait){#G,#B{bottom:calc(188px + env(safe-area-inset-bottom,0px))}#H{bottom:calc(290px + env(safe-area-inset-bottom,0px))}}
+@media (orientation:portrait){#G,#B{bottom:calc(152px + env(safe-area-inset-bottom,0px))}#H{bottom:calc(254px + env(safe-area-inset-bottom,0px))}}
 @media (orientation:landscape) and (max-height:430px){#G{height:112px}}
 html,body{overscroll-behavior:none;-webkit-touch-callout:none}
+*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -476,7 +474,7 @@ let mundo='';
 function show(k,c){ti=k;carI=c;if(k+'_'+cfg.g!==mundo){load(k);mundo=k+'_'+cfg.g}build(c);reset();if(ren.compile)ren.compile(sc,cam)}
 const TY=['Tierra','Asfalto','Clavos'],CL=['Día','Atardecer','Noche','Niebla'],G=['fluidos','medios','altos'],yn=v=>v?'sí':'no';
 const cycle=(key,n,back)=>()=>{cfg[key]=(cfg[key]+1)%n;save();layout();if(key==='g')quality();show(ti,carI);back()};
-const home=()=>{netLeave();carI=eco.car;show(0,carI);screen('Rally Cross',(piloto.n||piloto.a?'Conductor: '+limpio(piloto.n)+(piloto.a?' «'+limpio(piloto.a)+'»':''):'Campeonato de rally, versión 8'),[['▶ '+(hecho?'Continuar':'Jugar')+': Nivel '+Math.min(50,hecho+1),()=>pick(Math.min(50,hecho+1),eco.car),'go'],['Carreras<br><small>Practicar u online con un amigo</small>',carreras],['Progreso<br><small>'+hecho+' de 50 niveles superados</small>',races],['Concesionario<br><small>Compra autos mejores</small>',()=>dealer(PRECIO.indexOf(Math.min(...PRECIO)))],['Garaje<br><small>Mejoras, pintura y neumáticos</small>',garage],['Récords y medallas',records],['Opciones',options],['Cómo jugar',help],['⛶ Pantalla completa',pantalla],['🎁 Códigos<br><small>Canjea premios</small>',()=>codigos()],['🪪 Conductor<br><small>Nombre y apodo</small>',()=>conductor()],['🔑 Código de guardado<br><small>Guarda niveles, monedas y autos</small>',()=>cuenta()]]);$('m').classList.add('inicio')};
+const home=()=>{netLeave();carI=eco.car;show(0,carI);screen('Rally Cross',(piloto.n||piloto.a?'Conductor: '+limpio(piloto.n)+(piloto.a?' «'+limpio(piloto.a)+'»':''):'Campeonato de rally, versión 8'),[['▶ '+(hecho?'Continuar':'Jugar')+': Nivel '+Math.min(50,hecho+1),()=>pick(Math.min(50,hecho+1),eco.car),'go'],['Carreras<br><small>Practicar u online con un amigo</small>',carreras],['Progreso<br><small>'+hecho+' de 50 niveles superados</small>',races],['Concesionario<br><small>Compra autos mejores</small>',()=>dealer(PRECIO.indexOf(Math.min(...PRECIO)))],['Garaje<br><small>Mejoras, pintura y neumáticos</small>',garage],['Récords y medallas',records],['Opciones',options],['Cómo jugar',help],['🎁 Códigos<br><small>Canjea premios</small>',()=>codigos()],['🪪 Conductor<br><small>Nombre y apodo</small>',()=>conductor()],['🔑 Código de guardado<br><small>Guarda niveles, monedas y autos</small>',()=>cuenta()]]);$('m').classList.add('inicio')};
 const carreras=()=>{netLeave();screen('Carreras','Elige cómo quieres correr.',[['Practicar<br><small>Circuito clásico, sin límite</small>',()=>pick(0,eco.car)],['Online<br><small>Corre contra un amigo</small>',onlineMenu],['🌎 Carreras globales<br><small>Top de los mejores tiempos</small>',()=>globales()],['Volver',home,'go']])};
 function dealer(i,aviso){const orden=CARS.map((c,k)=>k).sort((x,y)=>PRECIO[x]-PRECIO[y]),pos=orden.indexOf(i);show(0,i);const a=CARS[i],mio=eco.own.includes(i),falta=PRECIO[i]-eco.m;
  screen('Concesionario','<b>'+(pos+1)+'. '+a.n+'</b> ('+(pos+1)+' de '+orden.length+')<br>Precio: '+(PRECIO[i]?'🪙 '+PRECIO[i]:'Gratis')+'<br>'+a.d+'<br>Velocidad '+Math.round(a.top*3.06)+' km/h, agarre '+a.grip+', resistencia '+Math.round((a.tough||1)*100)+' %'+(aviso?'<br><b>'+aviso+'</b>':''),[
@@ -523,9 +521,6 @@ function conductor(msg){screen('Conductor',(msg?'<b>'+msg+'</b><br>':'')+'Escrib
 function codigos(msg){screen('Códigos',(msg?'<b>'+msg+'</b><br>':'')+'Escribe tu código y toca Canjear.',[['Canjear',()=>{if(i.value.trim().toLowerCase()!=='rallycrosss')return codigos('Ese código no funciona');
  if(localStorage.getItem('rallyCodigo'))return codigos('Ya canjeaste ese código');eco.m+=100000;guardar();try{localStorage.setItem('rallyCodigo','1')}catch(e){}codigos('¡Ganaste 100.000 monedas!')},'go'],['Volver',home]]);
  const i=document.createElement('input');i.placeholder='Código';i.setAttribute('aria-label','Código');i.maxLength=20;i.autocapitalize='off';i.autocomplete='off';i.style.cssText='width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:2px solid #465263;background:#fff;color:#111;font-size:16px;user-select:text;-webkit-user-select:text;touch-action:auto';$('m').firstChild.querySelector('p').after(i)}
-function ayudaPantalla(){screen('Pantalla completa','Aquí no se permite expandir la pantalla.<br><br><b>Android:</b> abre el archivo rally.html o el enlace directamente en Chrome, no dentro de otra app.<br><b>iPhone:</b> Safari no deja a las páginas usar pantalla completa. Gira el celular y oculta la barra desde el menú de Safari.',[['Volver',home,'go']])}
-function pantalla(){const d=document,el=d.documentElement,dentro=()=>d.fullscreenElement||d.webkitFullscreenElement,no=()=>{if(menu)ayudaPantalla();else fsB.textContent='✕'};
- try{if(dentro()){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return no();Promise.resolve(f.call(el)).catch(no);setTimeout(()=>{if(!dentro())no()},700)}catch(e){no()}}
 const records=()=>{const l=[];for(let k=0;k<=50;k++){let b=0;try{b=+localStorage.getItem('rallyD'+k)||0}catch(e){}if(b)l.push(TR[k].n+': '+b.toFixed(2)+' s')}screen('Récords',l.join('<br>')||'Todavía no hay tiempos.',[['Volver',home,'go']])};
 const help=()=>screen('Cómo jugar','Gas y freno a la derecha, dirección a la izquierda. El freno de mano sirve para las curvas cerradas. Cuida el auto: los golpes dañan el motor, la caja y las llantas.',[['Volver',home,'go']]);
 const PISTA=20,TOP='top20';let glob=false,base=null;
@@ -562,8 +557,9 @@ let mi=0,mx=0,mz=0;marcas.count=0;marcas.frustumCulled=false;sc.add(marcas);
 function marcar(){if(Math.hypot(S.x-mx,S.z-mz)<.55)return;mx=S.x;mz=S.z;const a=Math.sin(S.yaw),b=Math.cos(S.yaw);
  for(const e of[-.91,.91]){mo.position.set(S.x-a*1.35-b*e,S.y+.09,S.z-b*1.35+a*e);mo.rotation.y=Math.atan2(S.vx,S.vz);mo.updateMatrix();marcas.setMatrixAt(mi,mo.matrix);mi=(mi+1)%600;marcas.count=Math.max(marcas.count,mi||600)}
  marcas.instanceMatrix.needsUpdate=true}
-const fsB=document.createElement('button');fsB.id='fs';fsB.textContent='⛶';fsB.setAttribute('aria-label','Pantalla completa');$('G').parentNode.appendChild(fsB);
-fsB.addEventListener('click',pantalla);
+// sin zoom: ni doble toque ni pellizco
+for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListener(e,x=>x.preventDefault(),{passive:false});
+let toque=0;document.addEventListener('touchend',x=>{const t=Date.now();if(t-toque<350&&!x.target.closest('button,input,textarea'))x.preventDefault();toque=t},{passive:false});
 function step(dt){
  if(cfg.au)K.G=!K.B&&!K.H;
  if(cd>0){cd-=dt;const e=$('c'),l=cd>1?Math.floor(cd)+'!':cd>0?'GO!':'';
