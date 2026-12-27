@@ -47,7 +47,7 @@ button.on{background:var(--ambar);color:#201812}
 #m button.lv{display:inline-block;width:18%;margin:1%;padding:11px 0;text-align:center}#m button.lock{opacity:.35}
 #mm{position:fixed;left:10px;top:calc(86px + env(safe-area-inset-top,0px));width:96px;height:96px;border-radius:50%;background:var(--panel);border:2px solid rgba(255,255,255,.35)}
 #pg{position:fixed;left:25%;right:25%;top:calc(4px + env(safe-area-inset-top,0px));height:6px;border-radius:3px;background:var(--panel)}#pg i{display:block;height:100%;width:0;border-radius:3px;background:var(--ambar)}
-#rs{left:10px;right:auto;bottom:auto;top:calc(90px + env(safe-area-inset-top,0px));width:78px;height:34px;font-size:13px}
+#rs{right:10px;left:auto;bottom:auto;top:calc(128px + env(safe-area-inset-top,0px));width:78px;height:34px;font-size:13px}
 .menu>#mm,.menu>#pg{display:none}
 .rpm{height:7px;margin-top:4px;border-radius:4px;background:linear-gradient(90deg,#3dff6e 60%,#ffd21f 80%,#ff2a1a)}
 #v,#t{border:1px solid rgba(255,255,255,.18);border-radius:12px}
@@ -98,6 +98,9 @@ const room={async join(nombre){const yo=await limite(entrar()),sala=fdb.ref('roo
   presence(v){Object.assign(estado,v);const falta=100-(Date.now()-ultimo);if(falta<=0&&!espera)return limite(enviar());if(!espera)espera=setTimeout(enviar,Math.max(0,falta));return Promise.resolve()},
   onPeers(cb,mal){sala.on('value',s=>{todos=s.val()||{};cb()},mal)},
   leave(){clearTimeout(espera);sala.off();mio.remove()}}}};
+window.canje=async h=>{const yo=await limite(entrar()),sala=fdb.ref('codigos/'+h),leer=async()=>(await limite(sala.get())).val()||{};let v=await leer();
+ for(const n of['u1','u2','u3','u4']){if(Object.values(v).includes(yo))return'repetido';if(v[n])continue;try{await limite(sala.child(n).set(yo));return'ok'}catch(e){v=await leer()}}
+ return Object.keys(v).length>=4?'agotado':'error'};
 window.claude={use:async n=>n==='db'?db:n==='user'?{id:()=>limite(entrar())}:n==='room'?room:null};
 })();
 </script>
@@ -518,7 +521,15 @@ let piloto={n:'',a:''};try{Object.assign(piloto,JSON.parse(localStorage.getItem(
 function conductor(msg){screen('Conductor',(msg?'<b>'+msg+'</b><br>':'')+'Escribe tu nombre y tu apodo.',[['Guardar',()=>{piloto={n:a.value.trim(),a:b.value.trim()};try{localStorage.setItem('rallyPiloto',JSON.stringify(piloto))}catch(e){}conductor('Guardado')},'go'],['Volver',home]]);
  const campo=(v,h)=>{const i=document.createElement('input');i.value=v;i.placeholder=h;i.setAttribute('aria-label',h);i.maxLength=20;i.style.cssText='width:100%;box-sizing:border-box;margin:4px 0;padding:12px;border-radius:8px;border:2px solid #465263;background:#fff;color:#111;font-size:16px;user-select:text;-webkit-user-select:text;touch-action:auto';return i};
  const a=campo(piloto.n,'Nombre'),b=campo(piloto.a,'Apodo');$('m').firstChild.querySelector('p').after(a,b)}
-function codigos(msg){screen('Códigos',(msg?'<b>'+msg+'</b><br>':'')+'Escribe tu código y toca Canjear.',[['Canjear',()=>{if(i.value.trim().toLowerCase()!=='rallycrosss')return codigos('Ese código no funciona');
+const CODIGOS=['6fd5cce90b0ec9ef2e0bde02ae149ce6030e91f845d109e712ed5acefcf1a65a','77daeeeaad9aba51258b64f8974c6df97f9d22d67bdf4d8a5c96815b37e32b52','7bc12453453beac0fbcd62b0f20ff38bb1fea5d0e5627cff316056a4116b9a1c','6699062346801f4f304c991a0a2e8cf7e4f2c83b9ccc8bfba075576818d3321d','6214266781baa6a099752990e920ef5a52fc37a629867075790a4e52be739cf5','029b731dfc3b7a5575a0813086aefd234c6a0fa2a464959b5b078df0a9868b0e','fc6568c9123c6c689f0363d6a439e0adf4e1937d3c8a0596ad6460c9bf4439e8','02f54d909691e7aefac3f6e6cba306bd6aa6265e1d56f2b5ab5feb538d8b4deb','93aac9862c8b5e464e52f0419cf11540936fd45568ec898816836176d1629e6b','8a2b902615ac87821f1a90f91c21a904c916a07dacdabeb835951288633f7f49'];let canjeando=false;
+async function canjear(t){if(canjeando)return;canjeando=true;const fin=m=>{canjeando=false;codigos(m)};
+ try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t.toUpperCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(!CODIGOS.includes(h))return fin('Ese código no funciona');
+  if(localStorage.getItem('rallyC'+h))return fin('Ya canjeaste ese código en este celular');
+  if(!window.canje)return fin('Este código solo se canjea en la página web del juego');
+  const x=await window.canje(h);if(x==='ok'){eco.m+=100000;guardar();localStorage.setItem('rallyC'+h,'1');return fin('¡Ganaste 100.000 monedas!')}
+  fin(x==='repetido'?'Ya canjeaste ese código en este celular':x==='agotado'?'Ese código ya se usó 4 veces':'No se pudo canjear. Intenta de nuevo')}catch(e){fin('No se pudo conectar. Intenta de nuevo')}}
+function codigos(msg){screen('Códigos',(msg?'<b>'+msg+'</b><br>':'')+'Escribe tu código y toca Canjear.',[['Canjear',()=>{if(i.value.trim().toLowerCase()!=='rallycrosss')return canjear(i.value.trim());
  if(localStorage.getItem('rallyCodigo'))return codigos('Ya canjeaste ese código');eco.m+=100000;guardar();try{localStorage.setItem('rallyCodigo','1')}catch(e){}codigos('¡Ganaste 100.000 monedas!')},'go'],['Volver',home]]);
  const i=document.createElement('input');i.placeholder='Código';i.setAttribute('aria-label','Código');i.maxLength=20;i.autocapitalize='off';i.autocomplete='off';i.style.cssText='width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:2px solid #465263;background:#fff;color:#111;font-size:16px;user-select:text;-webkit-user-select:text;touch-action:auto';$('m').firstChild.querySelector('p').after(i)}
 const records=()=>{const l=[];for(let k=0;k<=50;k++){let b=0;try{b=+localStorage.getItem('rallyD'+k)||0}catch(e){}if(b)l.push(TR[k].n+': '+b.toFixed(2)+' s')}screen('Récords',l.join('<br>')||'Todavía no hay tiempos.',[['Volver',home,'go']])};
